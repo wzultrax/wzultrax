@@ -64,6 +64,9 @@ const ART = Object.fromEntries(
     `<img src="${src}" alt="" loading="lazy" decoding="async" ${FALLBACK_ATTR}>`,
   ])
 );
+const ART_EAGER = Object.fromEntries(
+  Object.entries(ART).map(([k, html]) => [k, html.replace('loading="lazy"', 'loading="eager"')])
+);
 
 function productImgPath(p) {
   return PRODUCT_IMG[p.id] || IMG[p.art] || FALLBACK;
@@ -84,6 +87,20 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const byId = (id) => PRODUCTS.find((p) => p.id === id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------------- store config ---------------- */
+const CFG = typeof CONFIG !== "undefined" ? CONFIG : {};
+const digits = (s) => String(s || "").replace(/\D/g, "");
+const whatsappPhone = () => digits(CFG.whatsapp);
+const whatsappUrl = (text = "") => {
+  const phone = whatsappPhone();
+  if (!phone) return "";
+  return `https://wa.me/${phone}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+};
+const pixConfigured = () => String(CFG.pixKey || "").trim().length > 0;
+// Cobrança no cartão exige um gateway com backend (chave secreta nunca vai ao site).
+// Até essa integração existir, o cartão fica indisponível e o pedido vai pelo WhatsApp.
+const gatewayConfigured = () => false;
 
 function starsMarkup(rating, reviews) {
   const full = Math.round(rating);
@@ -111,7 +128,17 @@ const store = {
     try { return JSON.parse(localStorage.getItem("natal-wish") || "[]"); } catch { return []; }
   },
   set wish(v) { localStorage.setItem("natal-wish", JSON.stringify(v)); },
+  get viewed() {
+    try { return JSON.parse(localStorage.getItem("natal-viewed") || "[]"); } catch { return []; }
+  },
+  set viewed(v) { localStorage.setItem("natal-viewed", JSON.stringify(v)); },
 };
+
+function rememberViewed(id) {
+  const list = store.viewed.filter((x) => x !== id);
+  list.unshift(id);
+  store.viewed = list.slice(0, 8);
+}
 
 /* ---------------- ui state ---------------- */
 const ui = {
@@ -251,11 +278,14 @@ function card(p, i = 0) {
       <div class="card-cat">${esc(p.cat)}</div>
       <h3 class="card-name" data-open="${p.id}">${esc(p.name)}</h3>
       <div class="stars">${starsMarkup(p.rating, p.reviews)}</div>
+      <p class="card-desc">${esc(p.desc)}</p>
       <div class="price-row">
         <span class="price">${money(p.price)}</span>
         ${p.old > p.price ? `<span class="old">${money(p.old)}</span>` : ""}
       </div>
-      <div class="installment">10x ${money(p.price / 10)} sem juros · <b>${money(p.price * 0.95)} no PIX</b></div>
+      <div class="installment">10x ${money(p.price / 10)} sem juros</div>
+      <span class="pix-tag">PIX ${money(p.price * 0.95)} · 5% off</span>
+      ${p.price >= FREE_SHIP ? `<div class="card-ship">✦ Frete grátis</div>` : ""}
       <div class="card-cta">
         <button class="btn-view" data-open="${p.id}">Ver produto</button>
         <button class="btn-add-card" data-add="${p.id}" data-qty="1" aria-label="Adicionar ${esc(p.name)} à sacola">
@@ -299,14 +329,14 @@ function renderHome() {
         <h1>Um Natal que <em>encanta</em> em cada detalhe</h1>
         <p>Árvores, enfeites, mesa posta e presentes escolhidos a dedo para transformar sua casa em um conto de inverno.</p>
         <div class="hero-cta">
-          <a href="#/catalogo" class="btn btn-gold">Ver a coleção ✦</a>
+          <a href="#/catalogo" class="btn btn-gold">Comprar agora ✦</a>
           <a href="#/catalogo?promo=1" class="btn btn-ghost">Ofertas da semana</a>
         </div>
       </div>
       <div class="hero-media" aria-hidden="true">
-        <div class="hero-img hero-img-a">${ART.tree}</div>
-        <div class="hero-img hero-img-b">${ART.ornament}</div>
-        <div class="hero-img hero-img-c">${ART.gift}</div>
+        <div class="hero-img hero-img-a">${ART_EAGER.tree}</div>
+        <div class="hero-img hero-img-b">${ART_EAGER.ornament}</div>
+        <div class="hero-img hero-img-c">${ART_EAGER.gift}</div>
         <div class="hero-badge">Frete grátis<br><b>acima de R$ 199</b></div>
       </div>
     </div>
@@ -345,6 +375,24 @@ function renderHome() {
             <div class="cat-info"><b>${c.name}</b><small>${c.blurb} · ${n} itens</small></div>
           </a>`;
         }).join("")}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="editorial reveal">
+        <div class="editorial-media" aria-hidden="true">${ART.kit}</div>
+        <div class="editorial-copy">
+          <div class="kicker">Monte seu Natal</div>
+          <h2>Três passos para a casa mais bonita de dezembro</h2>
+          <ol class="steps-list">
+            <li><b>Escolha a árvore</b><span>Do mini de mesa ao modelo premium de 2,40m.</span><a href="#/catalogo/arvores">Ver árvores →</a></li>
+            <li><b>Encha de luz</b><span>Pisca-pisca LED com controle remoto e cascatas.</span><a href="#/catalogo/pisca-pisca">Ver luzes →</a></li>
+            <li><b>Finalize com enfeites</b><span>Bolhas, guirlandas e estrelas de topo.</span><a href="#/catalogo/enfeites">Ver enfeites →</a></li>
+          </ol>
+          <a class="btn btn-pine" href="#/catalogo">Começar agora</a>
+        </div>
       </div>
     </div>
   </section>
@@ -452,6 +500,13 @@ function renderCatalog() {
       <nav class="breadcrumb"><a href="#/">Início</a><span>/</span><span>${esc(title)}</span></nav>
       <h1>${title}</h1>
       <p>${list.length} ${list.length === 1 ? "produto encontrado" : "produtos encontrados"}${ui.search ? ` para “${esc(ui.search)}”` : ""}</p>
+      <div class="cat-chips">
+        <a class="chip ${!ui.cats.size && !ui.promo && !ui.favOnly && !ui.search ? "on" : ""}" href="#/catalogo">Todas</a>
+        ${CATEGORIES.map((c) => `<a class="chip ${ui.cats.has(c.name) ? "on" : ""}" href="#/catalogo/${c.slug}">${c.name}</a>`).join("")}
+        <a class="chip ${ui.promo ? "on" : ""}" href="#/catalogo?promo=1">Ofertas</a>
+        ${ui.favOnly ? `<span class="chip on">Favoritos</span>` : ""}
+        ${ui.search ? `<span class="chip on">Busca: “${esc(ui.search)}”</span>` : ""}
+      </div>
     </div>
   </div>
 
@@ -525,6 +580,7 @@ function renderProduct(id) {
   }
   ui.qty = 1;
   ui.gallery = 0;
+  rememberViewed(p.id);
   const wished = store.wish.includes(p.id);
   const related = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4);
   const specs = {
@@ -592,6 +648,11 @@ function renderProduct(id) {
           <button class="btn btn-gold btn-buy" data-buy="${p.id}">Comprar agora</button>
         </div>
 
+        <div class="buy-bar-mobile">
+          <div class="bbm-price"><small>no PIX</small><b>${money(p.price * 0.95)}</b></div>
+          <button class="btn btn-gold" data-buy="${p.id}">Comprar agora</button>
+        </div>
+
         <div class="ship-box">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
           <div><b>Frete grátis acima de R$ 199</b><small>Enviamos para todo o Brasil · troca em 30 dias</small></div>
@@ -630,6 +691,7 @@ function renderCart() {
   if (!body) return;
   const entries = cartEntries();
 
+  const waLink = $("#wa-cart-link");
   if (!entries.length) {
     body.innerHTML = `
       <div class="cart-empty">
@@ -639,6 +701,7 @@ function renderCart() {
         <a href="#/catalogo" class="btn btn-pine" style="margin-top:18px" data-close-cart>Ver a loja</a>
       </div>`;
     $("#cart-footer").style.display = "none";
+    if (waLink) waLink.hidden = true;
     return;
   }
 
@@ -668,10 +731,17 @@ function renderCart() {
 
   const note = $("#ship-note");
   note.style.display = "block";
-  note.textContent = sub < FREE_SHIP
-    ? `Faltam ${money(FREE_SHIP - sub)} para o frete grátis`
-    : "Você ganhou frete grátis ✦";
+  const pct = Math.min(100, (sub / FREE_SHIP) * 100);
+  note.innerHTML = `<span>${sub < FREE_SHIP ? `Faltam ${money(FREE_SHIP - sub)} para o frete grátis` : "Você ganhou frete grátis ✦"}</span>
+    <span class="ship-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
   $("#cart-footer").style.display = "block";
+
+  if (waLink) {
+    const items = entries.map(({ product: p, qty }) => `• ${qty}x ${p.name} — ${money(p.price * qty)}`).join("\n");
+    const url = whatsappUrl(`Olá, Natal Encantado! Tenho interesse nestes itens:\n\n${items}\n\nSubtotal: ${money(sub)}`);
+    waLink.href = url || "#";
+    waLink.hidden = !url;
+  }
 }
 
 /* ---------------- drawer / modal ---------------- */
@@ -696,6 +766,8 @@ function openCheckout() {
   if (!cartEntries().length) { toast("Sua sacola está vazia"); return; }
   closeDrawer();
   pendingPix = null;
+  pendingOrderId = orderCode();
+  payMethod = pixConfigured() ? "pix" : "whatsapp";
   $("#checkout").classList.add("open");
   overlay().classList.add("show");
   document.body.classList.add("no-scroll");
@@ -715,6 +787,7 @@ function closeCheckout() {
 let payMethod = "pix";
 let lastOrder = null;
 let pendingPix = null;
+let pendingOrderId = null;
 
 function goStep(n) {
   $$(".step").forEach((s) => s.classList.toggle("active", +s.dataset.step === n));
@@ -728,7 +801,7 @@ function goStep(n) {
 function summaryMarkup({ withPix = payMethod === "pix" } = {}) {
   const sub = cartSubtotal();
   const ship = shippingFor(sub);
-  const disc = withPix ? pixDiscount(sub) : 0;
+  const disc = withPix && pixConfigured() ? pixDiscount(sub) : 0;
   const total = sub + ship - disc;
   return `
     <div class="summary">
@@ -739,9 +812,37 @@ function summaryMarkup({ withPix = payMethod === "pix" } = {}) {
     </div>`;
 }
 
+function payLabel() {
+  if (payMethod === "pix") return pixConfigured() ? "PIX (5% de desconto)" : "PIX (não configurado)";
+  if (payMethod === "card") return gatewayConfigured() ? "Cartão de crédito" : "Cartão de crédito (indisponível)";
+  return "Combinar pelo WhatsApp";
+}
+
 function renderPayment() {
-  $("#pay-summary").innerHTML = summaryMarkup();
+  const pixOn = pixConfigured();
+  const cardOn = gatewayConfigured();
+  if (payMethod === "pix" && !pixOn) payMethod = whatsappPhone() ? "whatsapp" : "card";
+  if (payMethod === "card" && !cardOn) payMethod = pixOn ? "pix" : "whatsapp";
+
+  const pixOpt = $("#pay-opt-pix");
+  const cardOpt = $("#pay-opt-card");
+  const waOpt = $("#pay-opt-whatsapp");
+  if (pixOpt) {
+    pixOpt.disabled = !pixOn;
+    pixOpt.classList.toggle("off", !pixOn);
+    const s = pixOpt.querySelector("small");
+    if (s) s.textContent = pixOn ? "Aprovação imediata · 5% OFF" : "Configure a chave PIX em config.js";
+  }
+  if (cardOpt) {
+    cardOpt.disabled = !cardOn;
+    cardOpt.classList.toggle("off", !cardOn);
+    const s = cardOpt.querySelector("small");
+    if (s) s.textContent = cardOn ? "Em até 12x sem juros" : "Indisponível · combine pelo WhatsApp";
+  }
+  if (waOpt) waOpt.disabled = !whatsappPhone();
+
   $$(".pay-opt").forEach((o) => o.classList.toggle("sel", o.dataset.pay === payMethod));
+  $("#pay-summary").innerHTML = summaryMarkup();
   $("#pay-pix").style.display = payMethod === "pix" ? "block" : "none";
   $("#pay-card").style.display = payMethod === "card" ? "block" : "none";
   if (payMethod === "pix") {
@@ -782,10 +883,22 @@ function validateAddress() {
   return ok;
 }
 
+function luhnValid(num) {
+  let sum = 0;
+  let dbl = false;
+  for (let i = num.length - 1; i >= 0; i--) {
+    let d = Number(num[i]);
+    if (dbl) { d *= 2; if (d > 9) d -= 9; }
+    sum += d;
+    dbl = !dbl;
+  }
+  return num.length >= 13 && sum % 10 === 0;
+}
+
 function validateCard() {
   let ok = true;
   const num = fieldValue("card-num").replace(/\D/g, "");
-  ok = markInvalid("card-num", num.length < 13 || num.length > 19) && ok;
+  ok = markInvalid("card-num", !luhnValid(num)) && ok;
   ok = markInvalid("card-name", fieldValue("card-name").split(/\s+/).length < 2) && ok;
   ok = markInvalid("card-exp", !/^(0[1-9]|1[0-2])\/\d{2}$/.test(fieldValue("card-exp"))) && ok;
   ok = markInvalid("card-cvv", fieldValue("card-cvv").length < 3) && ok;
@@ -806,9 +919,18 @@ function submitPayment() {
     toast("Confira os dados do cartão");
     return;
   }
+  if (payMethod === "pix" && !pixConfigured()) {
+    toast("PIX ainda não configurado pela loja");
+    return;
+  }
+  if (payMethod === "whatsapp" && !whatsappPhone()) {
+    toast("WhatsApp da loja não configurado");
+    return;
+  }
   const name = fieldValue("nome");
   const address = `${fieldValue("endereco")}, ${fieldValue("numero")}${fieldValue("complemento") ? " · " + fieldValue("complemento") : ""} — ${fieldValue("bairro")}, ${fieldValue("cidade")}/${fieldValue("uf")} · CEP ${fieldValue("cep")}`;
-  lastOrder = { id: orderCode(), name, address, pixCode: pendingPix || pixPayload() };
+  const id = pendingOrderId || (pendingOrderId = orderCode());
+  lastOrder = { id, name, address, pixCode: payMethod === "pix" ? (pendingPix || pixPayload()) : "" };
   goStep(3);
 }
 
@@ -817,9 +939,10 @@ function finishOrder() {
   renderCart();
   updateCounters();
   closeCheckout();
-  toast("Pedido registrado. Feliz Natal! ✦");
+  toast("Tudo pronto. Feliz Natal! ✦");
   lastOrder = null;
   pendingPix = null;
+  pendingOrderId = null;
   goStep(1);
   $$("#checkout input").forEach((i) => (i.value = ""));
 }
@@ -828,42 +951,91 @@ function finishOrder() {
 function orderCode() {
   return `NE${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 1e4).toString().padStart(4, "0")}`;
 }
+
+/* BR Code (EMV) com CRC16-CCITT */
+function tlv(id, value) {
+  const v = String(value);
+  return id + String(v.length).padStart(2, "0") + v;
+}
+function crc16(str) {
+  let crc = 0xffff;
+  for (let i = 0; i < str.length; i++) {
+    crc ^= str.charCodeAt(i) << 8;
+    for (let j = 0; j < 8; j++) crc = crc & 0x8000 ? ((crc << 1) ^ 0x1021) & 0xffff : (crc << 1) & 0xffff;
+  }
+  return crc.toString(16).toUpperCase().padStart(4, "0");
+}
+function asciiText(s) {
+  return String(s)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\x20-\x7E]/g, "")
+    .toUpperCase()
+    .trim();
+}
 function pixPayload() {
+  const key = String(CFG.pixKey || "").trim();
+  if (!key) return "";
   const sub = cartSubtotal();
   const ship = shippingFor(sub);
   const total = (sub + ship - pixDiscount(sub)).toFixed(2);
-  return `00020126580014BR.GOV.BCB.PIX0136natal-encantado-${orderCode()}5204000053039865802BR5916NATAL ENCANTADO6009SAO PAULO62070503***6304`;
+  const name = asciiText(CFG.pixName || "NATAL ENCANTADO").slice(0, 25) || "NATAL ENCANTADO";
+  const city = asciiText(CFG.pixCity || "SAO PAULO").slice(0, 15) || "SAO PAULO";
+  const txid = (pendingOrderId || orderCode()).replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  const merchant = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", key);
+  const payload =
+    tlv("00", "01") +
+    tlv("26", merchant) +
+    tlv("52", "0000") +
+    tlv("53", "986") +
+    tlv("54", total) +
+    tlv("58", "BR") +
+    tlv("59", name) +
+    tlv("60", city) +
+    tlv("62", tlv("05", txid)) +
+    "6304";
+  return payload + crc16(payload);
 }
 function buildPix() {
   const code = lastOrder?.pixCode || pendingPix || pixPayload();
-  $("#pix-code").value = code;
+  const input = $("#pix-code");
+  if (input) input.value = code;
+  const note = $("#pix-note");
+  if (note) {
+    note.textContent = code
+      ? "Pague com o QR Code ou copie o código. A loja confirma o pagamento pelo WhatsApp."
+      : "PIX ainda não configurado pela loja. Fale com a gente pelo WhatsApp para combinar o pagamento.";
+  }
   drawQr($("#pix-qr"), code);
 }
 function drawQr(canvas, text) {
-  if (!canvas) return;
+  if (!canvas || !text) return;
   const ctx = canvas.getContext("2d");
-  const size = 29;
-  canvas.width = canvas.height = 290;
-  ctx.fillStyle = "#fff";
-  ctx.fillRect(0, 0, 290, 290);
-  let h = 2166136261;
-  for (const ch of text) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
-  const rand = () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; };
-  const cell = 290 / size;
-  ctx.fillStyle = "#07251d";
-  const finder = (x, y) => {
-    for (let r = 0; r < 7; r++) for (let c = 0; c < 7; c++) {
-      const edge = r === 0 || r === 6 || c === 0 || c === 6;
-      const center = r >= 2 && r <= 4 && c >= 2 && c <= 4;
-      if (edge || center) ctx.fillRect((x + c) * cell, (y + r) * cell, cell, cell);
-    }
-  };
-  const inFinder = (x, y) => (x < 8 && y < 8) || (x >= size - 8 && y < 8) || (x < 8 && y >= size - 8);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    if (inFinder(x, y)) continue;
-    if (rand() > 0.55) ctx.fillRect(x * cell, y * cell, cell, cell);
+  if (!ctx) return;
+  const px = 290;
+  canvas.width = canvas.height = px;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, px, px);
+  if (typeof qrcode !== "function") return;
+  let qr;
+  try {
+    qr = qrcode(0, "M");
+    qr.addData(text);
+    qr.make();
+  } catch {
+    return;
   }
-  finder(0, 0); finder(size - 7, 0); finder(0, size - 7);
+  const count = qr.getModuleCount();
+  const margin = 4;
+  const cell = Math.max(2, Math.floor(px / (count + margin * 2)));
+  const size = cell * (count + margin * 2);
+  const origin = Math.floor((px - size) / 2) + margin * cell;
+  ctx.fillStyle = "#07251d";
+  for (let r = 0; r < count; r++) {
+    for (let c = 0; c < count; c++) {
+      if (qr.isDark(r, c)) ctx.fillRect(origin + c * cell, origin + r * cell, cell, cell);
+    }
+  }
 }
 
 /* ---------------- card installments ---------------- */
@@ -900,24 +1072,53 @@ async function lookupCep() {
 }
 
 /* ---------------- confirmation ---------------- */
+function orderMessage() {
+  const items = cartEntries().map(({ product, qty }) => `• ${qty}x ${product.name} — ${money(product.price * qty)}`).join("\n");
+  const sub = cartSubtotal();
+  const ship = shippingFor(sub);
+  const disc = payMethod === "pix" && pixConfigured() ? pixDiscount(sub) : 0;
+  const total = sub + ship - disc;
+  const lines = [
+    `Olá, Natal Encantado! Quero finalizar o pedido ${lastOrder?.id || ""}.`,
+    "",
+    items,
+    "",
+    `Subtotal: ${money(sub)}`,
+    `Frete: ${ship ? money(ship) : "Grátis"}`,
+    ...(disc ? [`Desconto PIX: -${money(disc)}`] : []),
+    `Total: ${money(total)}`,
+    "",
+    `Cliente: ${lastOrder?.name || ""}`,
+    `Entrega: ${lastOrder?.address || ""}`,
+    `Pagamento: ${payLabel()}`,
+  ];
+  return lines.join("\n");
+}
+
 function buildConfirmation() {
   const sub = cartSubtotal();
   const ship = shippingFor(sub);
-  const disc = payMethod === "pix" ? pixDiscount(sub) : 0;
+  const disc = payMethod === "pix" && pixConfigured() ? pixDiscount(sub) : 0;
   const total = sub + ship - disc;
-  const payLabel = payMethod === "pix" ? "PIX (5% de desconto)" : `Cartão de crédito em ${$("#card-inst").value}x`;
   $("#order-details").innerHTML = `
     <div class="orow"><span>Pedido</span><b>${lastOrder.id}</b></div>
     <div class="orow"><span>Itens</span><b>${cartCount()} produtos</b></div>
     <div class="orow"><span>Entrega</span><b>${lastOrder.name}<br>${lastOrder.address}</b></div>
-    <div class="orow"><span>Pagamento</span><b>${payLabel}</b></div>
+    <div class="orow"><span>Pagamento</span><b>${payLabel()}</b></div>
     <div class="orow total"><span>Total</span><b>${money(total)}</b></div>`;
-  if (payMethod === "pix") {
-    $("#success-pix").style.display = "block";
+
+  const showPix = payMethod === "pix" && pixConfigured() && lastOrder.pixCode;
+  $("#success-pix").style.display = showPix ? "block" : "none";
+  if (showPix) {
     $("#pix-code-final").value = lastOrder.pixCode;
     drawQr($("#pix-qr-final"), lastOrder.pixCode);
-  } else {
-    $("#success-pix").style.display = "none";
+  }
+
+  const wa = $("#send-wa");
+  if (wa) {
+    const url = whatsappUrl(orderMessage());
+    wa.href = url;
+    wa.hidden = !url;
   }
 }
 
@@ -982,7 +1183,9 @@ function initReveal() {
 function snow() {
   const canvas = $("#snow");
   if (!canvas) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const ctx = canvas.getContext("2d");
+  if (!ctx) return;
   let flakes;
   const resize = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1045,6 +1248,10 @@ function bindStatic() {
   $("#overlay")?.addEventListener("click", () => { closeDrawer(); closeCheckout(); });
   $("#checkout-start")?.addEventListener("click", openCheckout);
   $("#checkout-close")?.addEventListener("click", closeCheckout);
+  $("#checkout-close-2")?.addEventListener("click", closeCheckout);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeDrawer(); closeCheckout(); hideSuggest(); }
+  });
   $("#to-payment")?.addEventListener("click", submitAddress);
   $("#back-to-address")?.addEventListener("click", () => goStep(1));
   $("#to-confirm")?.addEventListener("click", submitPayment);
@@ -1082,13 +1289,6 @@ function bindStatic() {
     $("#pv-exp").textContent = e.target.value || "MM/AA";
   });
   $("#uf")?.addEventListener("input", (e) => (e.target.value = e.target.value.toUpperCase().slice(0, 2)));
-
-  $("#menu-btn")?.addEventListener("click", () => {
-    const nav = $("#main-nav");
-    const open = document.body.classList.toggle("menu-open");
-    nav.classList.toggle("open", open);
-    $("#menu-btn").setAttribute("aria-expanded", String(open));
-  });
 
   $("#search-form")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1233,15 +1433,39 @@ function bindDelegated() {
    BOOT
    ============================================================ */
 function applyConfig() {
-  if (typeof CONFIG === "undefined" || !CONFIG.whatsapp) return;
-  const a = document.createElement("a");
-  a.className = "whatsapp-float";
-  a.href = `https://wa.me/${CONFIG.whatsapp}`;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.setAttribute("aria-label", "Falar no WhatsApp");
-  a.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.2-4.3-4-4.4-4.2-.1-.2-1-1.4-1-2.6 0-1.3.6-1.9.9-2.2.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.8 2.1 1.2 1.1 2.2 1.4 2.5 1.5.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l2 1c.2.1.4.2.4.3.1.2.1.8-.1 1.4Z"/></svg>`;
-  document.body.appendChild(a);
+  const wa = whatsappUrl();
+  const waIcon = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.6-.1-.4-.1-.9-.3-1.5-.6-2.6-1.2-4.3-4-4.4-4.2-.1-.2-1-1.4-1-2.6 0-1.3.6-1.9.9-2.2.2-.2.5-.3.6-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6c-.1.2-.3.3-.1.6.2.3.8 1.3 1.8 2.1 1.2 1.1 2.2 1.4 2.5 1.5.2.1.4.1.6-.1l.8-1c.2-.2.4-.2.6-.1l2 1c.2.1.4.2.4.3.1.2.1.8-.1 1.4Z"/></svg>`;
+
+  if (wa) {
+    const a = document.createElement("a");
+    a.className = "whatsapp-float";
+    a.href = wa;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.setAttribute("aria-label", "Falar no WhatsApp");
+    a.innerHTML = waIcon;
+    document.body.appendChild(a);
+
+    const foot = $("#foot-whatsapp");
+    if (foot) foot.href = wa;
+    const foot2 = $("#foot-whatsapp-2");
+    if (foot2) foot2.href = wa;
+    const news = $("#newsletter-wa");
+    if (news) news.href = whatsappUrl("Quero receber as ofertas do Natal Encantado");
+  } else {
+    ["#foot-whatsapp", "#foot-whatsapp-2", "#newsletter-wa"].forEach((sel) => {
+      const el = $(sel);
+      if (el) el.hidden = true;
+    });
+  }
+
+  if (CFG.instagram) {
+    const ig = $("#foot-instagram");
+    if (ig) {
+      ig.href = `https://instagram.com/${String(CFG.instagram).replace(/^@/, "")}`;
+      ig.hidden = false;
+    }
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
