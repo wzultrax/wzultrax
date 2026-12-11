@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Sitemap será adicionado depois da definição do domínio definitivo.

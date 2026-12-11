@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#1a5a45"/>
+      <stop offset="1" stop-color="#07251d"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="900" fill="url(#g)"/>
+  <g fill="none" stroke="#c9a227" stroke-width="3" opacity=".85">
+    <circle cx="450" cy="410" r="120"/>
+    <path d="M450 320 l28 76 l82 3 l-65 50 l22 79 l-67 -45 l-67 45 l22 -79 l-65 -50 l82 -3 z" fill="#c9a227" stroke="none" opacity=".9"/>
+  </g>
+  <text x="450" y="620" text-anchor="middle" font-family="Georgia, serif" font-size="44" fill="#f0d998">Natal Encantado</text>
+  <text x="450" y="666" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#f0d998" opacity=".6">imagem em preparação</text>
+</svg>

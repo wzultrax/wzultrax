@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07251d">
+<title>Natal Encantado | Decoração e presentes de Natal</title>
+<meta name="description" content="Árvores, enfeites, pisca-pisca, mesa posta e presentes de Natal. Frete grátis acima de R$ 199, 5% de desconto no PIX e até 12x sem juros.">
+<meta name="keywords" content="Natal Encantado, decoração de Natal, árvore de Natal, enfeites de Natal, pisca-pisca, jogo de cama natalino, mesa posta, velas, presentes de Natal">
+<meta name="author" content="Natal Encantado">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#07251d">
+<meta name="application-name" content="Natal Encantado">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+
+<!-- Open Graph / redes sociais -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Natal Encantado">
+<meta property="og:title" content="Natal Encantado | Decoração e presentes de Natal">
+<meta property="og:description" content="Árvores, enfeites, pisca-pisca, mesa posta e presentes de Natal. Frete grátis acima de R$ 199 e 5% OFF no PIX.">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image" content="assets/social-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Natal Encantado | Decoração e presentes de Natal">
+<meta name="twitter:description" content="Árvores, enfeites, pisca-pisca, mesa posta e presentes de Natal. Frete grátis acima de R$ 199 e 5% OFF no PIX.">
+<meta name="twitter:image" content="assets/social-card.png">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "Natal Encantado",
+  "description": "Loja de decoração e presentes de Natal: árvores, enfeites, pisca-pisca, jogos de cama, mesa posta, velas e Papai Noel colecionável.",
+  "image": "assets/logo.svg",
+  "priceRange": "R$ 30 - R$ 700",
+  "currenciesAccepted": "BRL",
+  "paymentAccepted": "PIX, Cartão de crédito",
+  "areaServed": "BR"
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<!-- ================= HEADER ================= -->
+<header class="site-header">
+  <div class="announce">
+    <span>Frete grátis acima de <b>R$ 199</b> · 5% OFF no PIX · até 12x sem juros</span>
+  </div>
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <button class="icon-btn menu-btn" id="menu-btn" aria-label="Abrir menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+
+      <a href="#/" class="logo" aria-label="Natal Encantado — página inicial">
+        <img src="assets/logo.svg" alt="Natal Encantado" class="logo-img">
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+        <a href="#/catalogo">Loja</a>
+        <a href="#/catalogo/arvores">Árvores</a>
+        <a href="#/catalogo/enfeites">Enfeites</a>
+        <a href="#/catalogo/mesa-posta">Mesa Posta</a>
+        <a href="#/catalogo?promo=1">Ofertas</a>
+      </nav>
+
+      <form class="search" id="search-form" role="search" autocomplete="off">
+        <svg class="search-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="Buscar no Natal Encantado…" aria-label="Buscar produtos">
+        <button type="submit" class="search-btn">Buscar</button>
+        <div class="suggest" id="search-suggest" hidden></div>
+      </form>
+
+      <div class="nav-actions">
+        <a class="icon-btn wish-link" href="#/catalogo?favoritos=1" aria-label="Favoritos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+          <span class="badge-count" id="wish-count">0</span>
+        </a>
+        <button class="icon-btn cart-btn" id="cart-open" aria-label="Abrir sacola">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="label">Sacola</span>
+          <span class="badge-count" id="cart-count">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ================= VIEW ================= -->
+<main id="view" tabindex="-1"></main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="site-footer">
+  <div class="foot-grid">
+    <div class="foot-col foot-brand-col">
+      <div class="foot-brand"><img src="assets/logo-light.svg" alt="Natal Encantado" class="foot-logo"></div>
+      <p>Decoração e aconchego para o Natal mais bonito da sua vida. Curadoria feita com carinho, entrega para todo o Brasil.</p>
+      <div class="foot-social">
+        <a href="#/" aria-label="Instagram">Instagram</a>
+        <a href="#/" aria-label="WhatsApp">WhatsApp</a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4>Loja</h4>
+      <ul>
+        <li><a href="#/catalogo/arvores">Árvores</a></li>
+        <li><a href="#/catalogo/enfeites">Enfeites</a></li>
+        <li><a href="#/catalogo/pisca-pisca">Pisca-pisca</a></li>
+        <li><a href="#/catalogo/cama">Jogos de cama</a></li>
+        <li><a href="#/catalogo/mesa-posta">Mesa posta</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Atendimento</h4>
+      <ul>
+        <li>contato@natalencantado.com.br</li>
+        <li>Seg a Sex · 9h às 18h</li>
+        <li>Troca em até 30 dias</li>
+        <li>PIX e cartão de crédito</li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Receba as ofertas</h4>
+      <p>Novidades e cupons antes de todo mundo.</p>
+      <form class="newsletter" onsubmit="event.preventDefault();this.reset();">
+        <input type="email" placeholder="seu@email.com" required aria-label="Seu e-mail">
+        <button type="submit">Assinar</button>
+      </form>
+      <div class="pay-badges" aria-label="Formas de pagamento">
+        <span>PIX</span><span>Visa</span><span>Master</span><span>Elo</span>
+      </div>
+    </div>
+  </div>
+  <div class="copy">
+    <span>© 2026 Natal Encantado · Todos os direitos reservados</span>
+    <span>Feito com 🎄 em São Paulo</span>
+  </div>
+</footer>
+
+<!-- ================= OVERLAY ================= -->
+<div class="overlay" id="overlay"></div>
+
+<!-- ================= CART DRAWER ================= -->
+<aside class="drawer" id="cart-drawer" aria-label="Sacola de compras">
+  <div class="drawer-head">
+    <h3>Sua sacola</h3>
+    <button class="drawer-close" id="cart-close" aria-label="Fechar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cart-body"></div>
+  <div class="drawer-foot" id="cart-footer">
+    <div class="ship-note" id="ship-note"></div>
+    <div class="subtotal-row"><span>Subtotal</span><span id="cart-subtotal">R$ 0,00</span></div>
+    <div class="subtotal-row"><span>Frete</span><span id="cart-shipping">R$ 0,00</span></div>
+    <div class="subtotal-row total"><span>Total</span><span id="cart-total">R$ 0,00</span></div>
+    <button class="btn btn-pine btn-block" id="checkout-start">Finalizar compra</button>
+  </div>
+</aside>
+
+<!-- ================= CHECKOUT ================= -->
+<div class="modal" id="checkout" aria-label="Finalizar compra">
+  <div class="modal-panel" id="checkout-panel">
+    <div class="modal-head">
+      <div>
+        <h3>Finalizar compra</h3>
+        <div class="steps-dots" id="step-dots">
+          <span class="dot on"></span><span class="bar"></span>
+          <span class="dot"></span><span class="bar"></span>
+          <span class="dot"></span>
+        </div>
+      </div>
+      <button class="drawer-close" id="checkout-close" aria-label="Fechar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+
+      <!-- STEP 1 : DELIVERY -->
+      <section class="step active" data-step="1">
+        <h4>Endereço de entrega</h4>
+        <p class="sub">Onde o Papai Noel (ou a transportadora) encontra você.</p>
+        <div class="field-grid">
+          <div class="field full">
+            <label for="nome">Nome completo</label>
+            <input id="nome" autocomplete="name" placeholder="Maria Silva">
+            <span class="err">Informe nome e sobrenome.</span>
+          </div>
+          <div class="field">
+            <label for="email">E-mail</label>
+            <input id="email" type="email" autocomplete="email" placeholder="maria@email.com">
+            <span class="err">E-mail inválido.</span>
+          </div>
+          <div class="field">
+            <label for="tel">Telefone / WhatsApp</label>
+            <input id="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999">
+            <span class="err">Informe um telefone válido.</span>
+          </div>
+          <div class="field">
+            <label for="cep">CEP</label>
+            <input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9">
+            <span class="hint" id="cep-hint">Preenchemos o endereço automaticamente.</span>
+            <span class="err">CEP inválido.</span>
+          </div>
+          <div class="field">
+            <label for="numero">Número</label>
+            <input id="numero" inputmode="numeric" placeholder="123">
+            <span class="err">Informe o número.</span>
+          </div>
+          <div class="field full">
+            <label for="endereco">Endereço</label>
+            <input id="endereco" autocomplete="street-address" placeholder="Rua das Estrelas">
+            <span class="err">Informe o endereço.</span>
+          </div>
+          <div class="field full">
+            <label for="complemento">Complemento (opcional)</label>
+            <input id="complemento" placeholder="Apto 42 · Bloco B">
+          </div>
+          <div class="field">
+            <label for="bairro">Bairro</label>
+            <input id="bairro" placeholder="Centro">
+            <span class="err">Informe o bairro.</span>
+          </div>
+          <div class="field">
+            <label for="cidade">Cidade</label>
+            <input id="cidade" autocomplete="address-level2" placeholder="São Paulo">
+            <span class="err">Informe a cidade.</span>
+          </div>
+          <div class="field">
+            <label for="uf">UF</label>
+            <input id="uf" maxlength="2" placeholder="SP" autocomplete="address-level1">
+            <span class="err">Sigla do estado.</span>
+          </div>
+        </div>
+        <div id="step-summary"></div>
+        <div class="modal-actions">
+          <button class="link-back" id="checkout-close-2" onclick="document.getElementById('checkout-close').click()">← Continuar comprando</button>
+          <button class="btn btn-pine" id="to-payment">Escolher pagamento →</button>
+        </div>
+      </section>
+
+      <!-- STEP 2 : PAYMENT -->
+      <section class="step" data-step="2">
+        <h4>Forma de pagamento</h4>
+        <p class="sub">Escolha como pagar. PIX tem 5% de desconto.</p>
+
+        <div class="pay-options">
+          <button class="pay-opt sel" data-pay="pix">
+            <span class="disc">-5%</span>
+            <div class="po-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 4 4-4 4-4-4z"/><path d="m12 14 4 4-4 4-4-4z"/><path d="m2 12 4-4 4 4-4 4z"/><path d="m14 12 4-4 4 4-4 4z"/></svg>
+              PIX
+            </div>
+            <small>Aprovação imediata · 5% OFF</small>
+          </button>
+          <button class="pay-opt" data-pay="card">
+            <div class="po-head">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              Cartão de crédito
+            </div>
+            <small>Em até 12x sem juros</small>
+          </button>
+        </div>
+
+        <div id="pay-pix">
+          <div class="pix-box">
+            <canvas id="pix-qr" width="290" height="290" aria-label="QR Code PIX"></canvas>
+            <div style="font-size:.82rem;color:var(--pine);font-weight:600">Escaneie com o app do seu banco</div>
+            <div class="pix-code">
+              <input id="pix-code" readonly>
+              <button class="btn btn-pine" style="padding:10px 16px;font-size:.75rem" data-copy-pix="pix-code">Copiar</button>
+            </div>
+            <p class="pix-note">O pedido é confirmado assim que o pagamento é identificado. O código expira em 30 minutos.</p>
+          </div>
+        </div>
+
+        <div id="pay-card" style="display:none">
+          <div class="card-preview">
+            <div class="chip-ic"></div>
+            <div class="num" id="pv-num">•••• •••• •••• ••••</div>
+            <div class="row">
+              <span>Titular<b id="pv-name">SEU NOME</b></span>
+              <span>Validade<b id="pv-exp">MM/AA</b></span>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="card-num">Número do cartão</label>
+              <input id="card-num" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000">
+              <span class="err">Número de cartão inválido.</span>
+            </div>
+            <div class="field full">
+              <label for="card-name">Nome impresso no cartão</label>
+              <input id="card-name" autocomplete="cc-name" placeholder="MARIA SILVA">
+              <span class="err">Informe o nome do titular.</span>
+            </div>
+            <div class="field">
+              <label for="card-exp">Validade</label>
+              <input id="card-exp" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/AA" maxlength="5">
+              <span class="err">Validade inválida.</span>
+            </div>
+            <div class="field">
+              <label for="card-cvv">CVV</label>
+              <input id="card-cvv" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4">
+              <span class="err">CVV inválido.</span>
+            </div>
+            <div class="field full">
+              <label for="card-inst">Parcelas</label>
+              <select id="card-inst"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="pay-summary"></div>
+        <div class="modal-actions">
+          <button class="link-back" id="back-to-address">← Endereço</button>
+          <button class="btn btn-pine" id="to-confirm">Revisar pedido →</button>
+        </div>
+      </section>
+
+      <!-- STEP 3 : CONFIRMATION -->
+      <section class="step" data-step="3">
+        <div class="success">
+          <div class="check">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h4>Pedido registrado!</h4>
+          <p>Recebemos seu pedido. Finalize o pagamento para liberarmos o envio — os detalhes também vão para o seu e-mail.</p>
+          <div class="order-box" id="order-details"></div>
+          <div id="success-pix" style="max-width:460px;margin:0 auto">
+            <p style="margin-bottom:12px">Pague com o PIX abaixo para liberar o envio:</p>
+            <canvas id="pix-qr-final" width="290" height="290" style="width:150px;height:150px;margin:0 auto 12px;border-radius:10px"></canvas>
+            <div class="pix-code" style="max-width:460px;margin:0 auto">
+              <input id="pix-code-final" readonly>
+              <button class="btn btn-pine" style="padding:10px 16px;font-size:.75rem" data-copy-pix="pix-code-final">Copiar</button>
+            </div>
+          </div>
+          <div class="modal-actions" style="justify-content:center">
+            <button class="btn btn-gold" id="finish-order">Continuar comprando</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= TOAST ================= -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
